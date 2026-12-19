@@ -120,16 +120,16 @@ export default async function DashboardPage({
   return (
     <div className="space-y-6">
       {/* Filter & Refresh Bar */}
-      <div className="flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-zinc-200/90 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-        <form className="flex flex-wrap items-end gap-3" method="GET">
-          <div>
+      <div className="flex flex-col gap-3 rounded-2xl border border-zinc-200/90 bg-white p-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:p-4 lg:flex-row lg:items-end lg:justify-between">
+        <form className="grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:items-end" method="GET">
+          <div className="w-full sm:w-auto">
             <label className="block text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
               Department
             </label>
             <select
               name="departmentId"
               defaultValue={sp.departmentId ?? ""}
-              className="mt-1 h-9 rounded-xl border border-zinc-200 bg-white px-3 text-xs text-zinc-900 transition-colors hover:border-zinc-300 focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/10"
+              className="mt-1 h-9 w-full rounded-xl border border-zinc-200 bg-white px-3 text-xs text-zinc-900 transition-colors hover:border-zinc-300 focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 sm:w-auto"
             >
               <option value="">All Departments</option>
               {departments.map((d) => (
@@ -139,6 +139,7 @@ export default async function DashboardPage({
               ))}
             </select>
           </div>
+          <div className="grid grid-cols-2 gap-3 sm:flex sm:items-end">
           <div>
             <label className="block text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
               From Date
@@ -147,7 +148,7 @@ export default async function DashboardPage({
               type="date"
               name="dateFrom"
               defaultValue={sp.dateFrom ?? ""}
-              className="mt-1 h-9 rounded-xl border border-zinc-200 bg-white px-3 text-xs text-zinc-900 transition-colors hover:border-zinc-300 focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/10"
+              className="mt-1 h-9 w-full rounded-xl border border-zinc-200 bg-white px-3 text-xs text-zinc-900 transition-colors hover:border-zinc-300 focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 sm:w-auto"
             />
           </div>
           <div>
@@ -158,10 +159,12 @@ export default async function DashboardPage({
               type="date"
               name="dateTo"
               defaultValue={sp.dateTo ?? ""}
-              className="mt-1 h-9 rounded-xl border border-zinc-200 bg-white px-3 text-xs text-zinc-900 transition-colors hover:border-zinc-300 focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/10"
+              className="mt-1 h-9 w-full rounded-xl border border-zinc-200 bg-white px-3 text-xs text-zinc-900 transition-colors hover:border-zinc-300 focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 sm:w-auto"
             />
           </div>
-          <Button type="submit" size="sm">
+          </div>
+          <div className="flex items-center gap-2">
+          <Button type="submit" size="sm" className="flex-1 sm:flex-none">
             Apply Filters
           </Button>
           {(sp.departmentId || sp.dateFrom || sp.dateTo) && (
@@ -171,11 +174,12 @@ export default async function DashboardPage({
               </Button>
             </Link>
           )}
+          </div>
         </form>
 
-        <div className="flex items-center gap-3 text-xs text-zinc-500">
-          <span>Updated: {formatDateTime(data.generatedAt)}</span>
-          <Link href="/dashboard">
+        <div className="flex items-center justify-between gap-3 border-t border-zinc-100 pt-2.5 text-xs text-zinc-500 lg:border-t-0 lg:pt-0">
+          <span className="truncate">Updated: {formatDateTime(data.generatedAt)}</span>
+          <Link href="/dashboard" className="shrink-0">
             <Button type="button" variant="outline" size="sm">
               <RefreshCw className="h-3.5 w-3.5" />
               Refresh

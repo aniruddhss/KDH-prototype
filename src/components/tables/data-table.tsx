@@ -48,8 +48,8 @@ export function DataTable<TData, TValue>({
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <div className="text-xs text-slate-500">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="text-xs text-zinc-500">
           {totalCount !== undefined
             ? `Showing ${data.length} of ${totalCount} record(s)`
             : `${data.length} record(s)`}
@@ -152,8 +152,8 @@ export function DataTable<TData, TValue>({
       </div>
 
       {page !== undefined && totalPages !== undefined && totalPages > 1 && onPageChange && (
-        <div className="flex items-center justify-between pt-1">
-          <div className="text-xs text-slate-500">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div className="text-xs text-zinc-500">
             Page {page} of {totalPages}
           </div>
           <div className="flex items-center gap-2">

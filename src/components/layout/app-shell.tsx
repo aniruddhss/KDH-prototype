@@ -314,6 +314,7 @@ export function AppShell({ user, notifications, isPrototype, children }: AppShel
   const pathname = usePathname();
   const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<SearchHit[]>([]);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -383,7 +384,7 @@ export function AppShell({ user, notifications, isPrototype, children }: AppShel
       {/* Mobile Sidebar */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div className="w-64 shrink-0">
+          <div className="w-64 max-w-[82vw] shrink-0 shadow-2xl">
             <SidebarPanel
               visiblePrimary={visiblePrimary}
               visibleAdmin={visibleAdmin}
@@ -401,12 +402,13 @@ export function AppShell({ user, notifications, isPrototype, children }: AppShel
 
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b border-zinc-200/80 bg-white/90 px-4 backdrop-blur-sm lg:px-6">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-white/90 backdrop-blur-sm">
+          <div className="flex h-14 items-center justify-between gap-2 px-3 sm:gap-4 sm:px-4 lg:px-6">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="rounded-xl p-1.5 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-950 lg:hidden"
+              className="shrink-0 rounded-xl p-1.5 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-950 lg:hidden"
               aria-label="Toggle navigation"
             >
               {mobileMenuOpen ? (
@@ -415,17 +417,32 @@ export function AppShell({ user, notifications, isPrototype, children }: AppShel
                 <Menu className="h-5 w-5" />
               )}
             </button>
-            <div className="text-xs font-medium text-zinc-500">
-              KDH PROJECT <span className="text-zinc-300">/</span>{" "}
+            <div className="truncate text-xs font-medium text-zinc-500">
+              <span className="hidden sm:inline">KDH PROJECT </span>
+              <span className="hidden sm:inline text-zinc-300">/</span>{" "}
               <span className="font-semibold text-zinc-950">
                 {activeNav?.label ?? "Operations"}
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            {/* Global Search */}
-            <div ref={searchRef} className="relative hidden sm:block w-72 lg:w-80">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            {/* Mobile Search Toggle */}
+            <button
+              type="button"
+              onClick={() => setMobileSearchOpen(!mobileSearchOpen)}
+              className="rounded-xl border border-zinc-200 p-2 text-zinc-700 transition-all duration-150 hover:border-zinc-400 hover:bg-zinc-50 active:scale-95 sm:hidden"
+              aria-label="Toggle search"
+            >
+              {mobileSearchOpen ? (
+                <X className="h-4 w-4" />
+              ) : (
+                <Search className="h-4 w-4" />
+              )}
+            </button>
+
+            {/* Desktop Global Search */}
+            <div ref={searchRef} className="relative hidden sm:block w-60 md:w-72 lg:w-80">
               <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-zinc-400" />
               <input
                 type="text"
@@ -479,7 +496,7 @@ export function AppShell({ user, notifications, isPrototype, children }: AppShel
               </button>
 
               {notifOpen && (
-                <div className="absolute right-0 top-11 z-50 w-80 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-xl animate-[fade-in-up_120ms_ease-out]">
+                <div className="absolute right-0 top-11 z-50 w-[min(20rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-xl animate-[fade-in-up_120ms_ease-out]">
                   <div className="flex items-center justify-between border-b border-zinc-100 px-3.5 py-2.5">
                     <span className="text-xs font-semibold text-zinc-950">
                       Notifications
@@ -526,10 +543,52 @@ export function AppShell({ user, notifications, isPrototype, children }: AppShel
               )}
             </div>
           </div>
+          </div>
+
+          {/* Mobile Search Drawer */}
+          {mobileSearchOpen && (
+            <div className="border-t border-zinc-100 px-3 py-2.5 sm:hidden">
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-zinc-400" />
+                <input
+                  type="text"
+                  autoFocus
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search Tender ID, Work, WO, Bill..."
+                  className="h-9 w-full rounded-xl border border-zinc-200 bg-zinc-50 pl-9 pr-3 text-xs text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-zinc-900/10"
+                />
+              </div>
+              {searchResults.length > 0 && (
+                <div className="mt-2 max-h-60 overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-1 shadow-lg">
+                  {searchResults.map((hit) => (
+                    <button
+                      key={`mob-${hit.type}-${hit.id}`}
+                      type="button"
+                      onClick={() => {
+                        setMobileSearchOpen(false);
+                        setSearchOpen(false);
+                        setSearchQuery("");
+                        router.push(hit.href);
+                      }}
+                      className="flex w-full cursor-pointer flex-col rounded-xl px-3 py-2 text-left transition-colors hover:bg-zinc-100"
+                    >
+                      <span className="text-xs font-semibold text-zinc-950">
+                        {hit.title}
+                      </span>
+                      <span className="text-[11px] text-zinc-500">
+                        {hit.subtitle}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </header>
 
         {isPrototype && (
-          <div className="flex flex-wrap items-center justify-center gap-2 border-b border-zinc-200 bg-zinc-100 px-4 py-1.5 text-xs font-medium text-zinc-800">
+          <div className="flex flex-wrap items-center justify-center gap-2 border-b border-zinc-200 bg-zinc-100 px-3 py-1.5 text-center text-[11px] font-medium text-zinc-800 sm:px-4 sm:text-xs">
             <span>
               Prototype Mode ({user.roles.join(", ").replace(/_/g, " ")}) — Sample Data Active
             </span>
@@ -541,7 +600,7 @@ export function AppShell({ user, notifications, isPrototype, children }: AppShel
             </Link>
           </div>
         )}
-        <main className="flex-1 p-4 lg:p-6">{children}</main>
+        <main className="flex-1 p-3 sm:p-4 lg:p-6">{children}</main>
       </div>
     </div>
   );

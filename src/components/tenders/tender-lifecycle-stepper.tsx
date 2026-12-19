@@ -288,15 +288,15 @@ export function TenderLifecycleStepper({
   const { stages, nextAction } = computeTenderLifecycle(tender);
 
   return (
-    <div className="space-y-3 rounded-lg border border-slate-200 bg-white p-4 shadow-xs">
+    <div className="space-y-3 rounded-2xl border border-zinc-200/90 bg-white p-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:p-4">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-          Tender Lifecycle Progress (Click any stage to jump)
+        <span className="text-[11px] font-semibold uppercase tracking-wide text-zinc-500 sm:text-xs">
+          Tender Lifecycle Progress (Tap any stage)
         </span>
       </div>
 
-      {/* Horizontal Stepper */}
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:flex lg:items-stretch lg:gap-1.5 overflow-x-auto">
+      {/* Responsive Stepper */}
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:flex lg:items-stretch lg:gap-1.5">
         {stages.map((stage, idx) => {
           const isDone = stage.state === "done";
           const isCurrent = stage.state === "current";
@@ -315,37 +315,42 @@ export function TenderLifecycleStepper({
                 }
               }}
               className={cn(
-                "group relative flex flex-1 min-w-[115px] flex-col justify-between rounded-md border p-2.5 text-left transition-all hover:shadow-xs",
-                isDone && "border-emerald-200 bg-emerald-50/60 hover:border-emerald-400",
-                isCurrent && "border-amber-300 bg-amber-50/70 hover:border-amber-500",
-                isAction && "border-red-300 bg-red-50/70 hover:border-red-500",
+                "group relative flex flex-1 flex-col justify-between rounded-xl border p-2.5 text-left transition-all duration-150 hover:-translate-y-0.5 hover:shadow-sm active:translate-y-0 cursor-pointer",
+                isDone && "border-zinc-900 bg-zinc-950 text-white hover:bg-zinc-800",
+                isCurrent && "border-zinc-400 bg-zinc-100 text-zinc-950 hover:border-zinc-900",
+                isAction && "border-zinc-900/60 bg-white text-zinc-950 ring-1 ring-zinc-900/10 hover:border-zinc-950",
                 stage.state === "upcoming" &&
-                  "border-slate-200 bg-slate-50/60 hover:border-slate-300",
-                isNa && "border-slate-200 bg-slate-100/70 opacity-75"
+                  "border-zinc-200 bg-zinc-50 text-zinc-600 hover:border-zinc-400",
+                isNa && "border-zinc-200 bg-zinc-50/70 text-zinc-400 opacity-70"
               )}
             >
               <div className="flex items-center justify-between gap-1">
-                <span className="text-[11px] font-bold text-slate-800 truncate">
+                <span className="truncate text-[11px] font-semibold">
                   {stage.label}
                 </span>
                 {isDone && (
-                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-white" />
                 )}
                 {isCurrent && (
-                  <Clock className="h-3.5 w-3.5 shrink-0 text-amber-600" />
+                  <Clock className="h-3.5 w-3.5 shrink-0 text-zinc-700" />
                 )}
                 {isAction && (
-                  <AlertCircle className="h-3.5 w-3.5 shrink-0 text-red-600" />
+                  <AlertCircle className="h-3.5 w-3.5 shrink-0 text-zinc-950" />
                 )}
                 {(stage.state === "upcoming" || isNa) && (
-                  <Circle className="h-3.5 w-3.5 shrink-0 text-slate-300" />
+                  <Circle className="h-3.5 w-3.5 shrink-0 text-zinc-300" />
                 )}
               </div>
-              <div className="mt-1 text-[10px] font-medium text-slate-600 truncate">
+              <div
+                className={cn(
+                  "mt-1 truncate text-[10px] font-medium",
+                  isDone ? "text-zinc-300" : "text-zinc-500"
+                )}
+              >
                 {stage.sublabel}
               </div>
               {idx < stages.length - 1 && (
-                <ArrowRight className="hidden lg:block absolute -right-2 top-1/2 -translate-y-1/2 z-10 h-3 w-3 text-slate-300 bg-white rounded-full" />
+                <ArrowRight className="hidden lg:block absolute -right-2 top-1/2 -translate-y-1/2 z-10 h-3 w-3 rounded-full bg-white text-zinc-400" />
               )}
             </button>
           );
@@ -353,23 +358,13 @@ export function TenderLifecycleStepper({
       </div>
 
       {/* Next Recommended Action Callout */}
-      <div
-        className={cn(
-          "flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2 text-xs",
-          nextAction.tone === "red" &&
-            "border-red-200 bg-red-50 text-red-800",
-          nextAction.tone === "amber" &&
-            "border-amber-200 bg-amber-50 text-amber-900",
-          nextAction.tone === "green" &&
-            "border-emerald-200 bg-emerald-50 text-emerald-800"
-        )}
-      >
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-xs text-zinc-900">
         <span className="font-medium">{nextAction.label}</span>
         <Button
           type="button"
           size="sm"
           variant="outline"
-          className="h-7 bg-white text-xs"
+          className="h-7 text-xs"
           onClick={() => onSelectTab(nextAction.tabId)}
         >
           Go to Step
