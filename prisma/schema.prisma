@@ -1,0 +1,958 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// ENUMS
+// ============================================================================
+
+enum RoleCode {
+  ADMIN
+  HEAD
+  MANAGEMENT
+  TENDER_DEPT
+  ACCOUNTS_FINANCE
+  PROJECT_EXECUTION
+}
+
+enum TenderStatus {
+  DRAFT
+  ACTIVE
+  SUBMITTED
+  UNDER_EVALUATION
+  L1
+  NON_L1
+  CANCELLED
+  ARCHIVED
+}
+
+enum EMDType {
+  DD
+  FDR
+  BG
+  ONLINE
+}
+
+enum EMDStatus {
+  PENDING_PREPARATION
+  PREPARED
+  SUBMITTED
+  ACKNOWLEDGED
+  CANCELLED
+}
+
+enum TenderRank {
+  L1
+  L2
+  L3
+  OTHER
+  NOT_SELECTED
+}
+
+enum FinalResultStatus {
+  L1
+  L2
+  L3
+  UNSUCCESSFUL
+  CANCELLED
+  AWAITED
+}
+
+enum EMDReleaseStatus {
+  NOT_REQUESTED
+  REQUEST_PENDING
+  FOLLOW_UP_REQUIRED
+  APPLIED
+  PROCESSING
+  RECEIVED
+  CLOSED
+}
+
+enum SDType {
+  DD
+  FDR
+  BG
+}
+
+enum SDStatus {
+  PENDING
+  IN_PREPARATION
+  SUBMITTED
+  ACKNOWLEDGED
+  RELEASED
+  CLOSED
+}
+
+enum WorkOrderStatus {
+  AWAITED
+  FOLLOW_UP_REQUIRED
+  RECEIVED
+  CANCELLED
+  CLOSED
+}
+
+enum ThreeAStatus {
+  PENDING
+  IN_PREPARATION
+  AWAITING_INFORMATION
+  SUBMITTED
+  COMPLETED
+  NOT_APPLICABLE
+}
+
+enum ExecutionStatus {
+  NOT_STARTED
+  MOBILISATION
+  IN_PROGRESS
+  ON_HOLD
+  COMPLETED
+  CLOSED
+}
+
+enum ExecutionBillStatus {
+  NOT_BILLED
+  PARTIALLY_BILLED
+  FINAL_BILLED
+}
+
+enum ExecutionPaymentStatus {
+  UNPAID
+  PARTIAL
+  PAID
+}
+
+enum BillType {
+  RUNNING_ACCOUNT
+  FINAL_BILL
+  OTHER
+}
+
+enum BillPaymentStatus {
+  UNPAID
+  PARTIAL
+  PAID
+  OVERDUE
+}
+
+enum PaymentMode {
+  NEFT
+  RTGS
+  IMPS
+  CHEQUE
+  DD
+  CASH
+  OTHER
+}
+
+enum ChecklistStatus {
+  PENDING
+  IN_PROGRESS
+  VERIFIED
+  NOT_APPLICABLE
+}
+
+enum ClosureStatus {
+  PENDING
+  DOCUMENTATION_PENDING
+  FINANCIAL_CLEARANCE_PENDING
+  SD_RELEASE_PENDING
+  READY_FOR_CLOSURE
+  CLOSED
+}
+
+enum DocumentEntityType {
+  TENDER
+  EMD
+  RESULT
+  EMD_RELEASE
+  SECURITY_DEPOSIT
+  WORK_ORDER
+  THREE_A
+  EXECUTION
+  BILL
+  CLOSURE
+}
+
+enum DocumentCategory {
+  TENDER_DOCUMENT
+  EMD_INSTRUMENT
+  RESULT_COPY
+  EMD_RELEASE_PROOF
+  SD_INSTRUMENT
+  WORK_ORDER_COPY
+  THREE_A_DOCUMENT
+  EXECUTION_DOCUMENT
+  BILL_COPY
+  COMPLETION_CERTIFICATE
+  OTHER
+}
+
+enum NotificationEventType {
+  NEW_TENDER_CREATED
+  TENDER_DEADLINE_APPROACHING
+  EMD_PREPARATION_PENDING
+  EMD_SUBMISSION_OVERDUE
+  TENDER_RESULT_AWAITED
+  EMD_RELEASE_FOLLOW_UP
+  SD_EXPIRY_APPROACHING
+  WORK_ORDER_OVERDUE
+  THREE_A_OVERDUE
+  PROJECT_COMPLETION_APPROACHING
+  PROJECT_DELAYED
+  BILL_DUE_APPROACHING
+  BILL_OVERDUE
+  PAYMENT_RECEIVED
+  PROJECT_READY_FOR_CLOSURE
+}
+
+enum DeliveryChannel {
+  IN_APP
+  EMAIL
+}
+
+enum DeliveryStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+enum ImportType {
+  TENDERS
+  EMD
+  RESULTS
+  SECURITY_DEPOSIT
+  WORK_ORDERS
+  EXECUTION
+  BILLS
+}
+
+enum ImportJobStatus {
+  STAGED
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum DocCopyStatus {
+  PENDING
+  RECEIVED
+  NOT_REQUIRED
+}
+
+enum DocAttestationType {
+  ATTESTED
+  WITHOUT_ATTESTED
+  ORIGINAL
+}
+
+// ============================================================================
+// IDENTITY & CONFIGURATION
+// ============================================================================
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  name         String
+  email        String   @unique
+  passwordHash String
+  phone        String?
+  designation  String?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  roles                   UserRole[]
+  userPermissions         UserPermission[]
+  notificationPreferences NotificationPreference[]
+  notifications           Notification[]
+  auditLogs               AuditLog[]
+
+  createdTenders          Tender[]           @relation("TenderCreatedBy")
+  updatedTenders          Tender[]           @relation("TenderUpdatedBy")
+  responsibleEMDs         EMDRecord[]        @relation("EMDResponsible")
+  responsibleReleases     EMDRelease[]       @relation("EMDReleaseResponsible")
+  responsibleSDs          SecurityDeposit[]  @relation("SDResponsible")
+  responsibleWorkOrders   WorkOrder[]        @relation("WOResponsible")
+  responsibleThreeAs      ThreeAActivity[]   @relation("ThreeAResponsible")
+  responsibleExecutions   ProjectExecution[] @relation("ExecutionResponsible")
+  responsibleBills        Bill[]             @relation("BillResponsible")
+  recordedPayments        Payment[]          @relation("PaymentRecordedBy")
+  closedProjects          FinalClosure[]     @relation("ClosureClosedBy")
+  uploadedDocuments       Document[]         @relation("DocumentUploadedBy")
+  recordedResults         TenderResult[]     @relation("ResultRecordedBy")
+  progressUpdates         WorkProgressUpdate[]
+  importJobs              ImportJob[]
+  exportJobs              ExportJob[]
+
+  @@index([isActive])
+}
+
+model Role {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        RoleCode @unique
+  name        String
+  description String?
+
+  permissions RolePermission[]
+  users       UserRole[]
+}
+
+model Permission {
+  id          String  @id @default(uuid()) @db.Uuid
+  code        String  @unique
+  name        String
+  module      String
+  description String?
+
+  roles RolePermission[]
+  users UserPermission[]
+
+  @@index([module])
+}
+
+model UserPermission {
+  userId       String   @db.Uuid
+  permissionId String   @db.Uuid
+  granted      Boolean  @default(true)
+  assignedAt   DateTime @default(now())
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([userId, permissionId])
+}
+
+model RolePermission {
+  roleId       String @db.Uuid
+  permissionId String @db.Uuid
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+model UserRole {
+  userId     String   @db.Uuid
+  roleId     String   @db.Uuid
+  assignedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+}
+
+model Department {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @unique
+  code      String?  @unique
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenders Tender[]
+
+  @@index([isActive])
+}
+
+model SystemSetting {
+  id          String   @id @default(uuid()) @db.Uuid
+  key         String   @unique
+  value       String
+  description String?
+  updatedById String?  @db.Uuid
+  updatedAt   DateTime @updatedAt
+}
+
+model NotificationPreference {
+  id           String                @id @default(uuid()) @db.Uuid
+  userId       String                @db.Uuid
+  eventType    NotificationEventType
+  inAppEnabled Boolean               @default(true)
+  emailEnabled Boolean               @default(true)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, eventType])
+}
+
+// ============================================================================
+// TENDER LIFECYCLE
+// ============================================================================
+
+model TenderSequence {
+  year       Int @id
+  lastNumber Int @default(0)
+}
+
+model Tender {
+  id                     String       @id @default(uuid()) @db.Uuid
+  tenderCode             String       @unique
+  serialNumber           String?
+  tenderNoticeNumber     String?
+  departmentId           String       @db.Uuid
+  subDepartment          String?
+  typeOfWork             String?
+  financialYear          String?
+  workName               String
+  estimatedAmount        Decimal      @db.Decimal(15, 2)
+  tenderFee              Decimal      @default(0) @db.Decimal(15, 2)
+  emdAmount              Decimal      @default(0) @db.Decimal(15, 2)
+  submissionLastDate     DateTime
+  submissionLastTime     String?
+  physicalSubmissionDate DateTime?
+  physicalSubmissionTime String?
+  courierTrackingId      String?
+  courierBookedDate      DateTime?
+  courierDeliveryDate    DateTime?
+  consultant             String?
+  agency                 String?
+  agencyContact          String?
+  status                 TenderStatus @default(ACTIVE)
+  threeAApplicable   Boolean      @default(true)
+  isArchived         Boolean      @default(false)
+  remarks            String?
+  createdById        String       @db.Uuid
+  updatedById        String?      @db.Uuid
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+
+  department Department @relation(fields: [departmentId], references: [id])
+  createdBy  User       @relation("TenderCreatedBy", fields: [createdById], references: [id])
+  updatedBy  User?      @relation("TenderUpdatedBy", fields: [updatedById], references: [id])
+
+  emdRecords       EMDRecord[]
+  results          TenderResult[]
+  emdReleases      EMDRelease[]
+  securityDeposits SecurityDeposit[]
+  workOrders       WorkOrder[]
+  threeAActivities ThreeAActivity[]
+  executions       ProjectExecution[]
+  bills            Bill[]
+  payments         Payment[]
+  closures         FinalClosure[]
+  documents        Document[]
+  notifications    Notification[]
+  auditLogs        AuditLog[]
+
+  @@index([departmentId])
+  @@index([status])
+  @@index([submissionLastDate])
+  @@index([isArchived])
+  @@index([workName])
+}
+
+model EMDRecord {
+  id                    String    @id @default(uuid()) @db.Uuid
+  emdCode               String    @unique
+  tenderId              String    @db.Uuid
+  financialYear         String?
+  emdAmount             Decimal   @db.Decimal(15, 2)
+  emdType               EMDType
+  bankName              String?
+  instrumentNumber      String?
+  tenderFeeBankDetails  String?
+  tenderFeeReturnStatus String?
+  emdPaidBy             String?
+  deptContactName       String?
+  deptContactNumber     String?
+  deptEmdContact        String?
+  expectedReleaseDays   Int?
+  issueDate             DateTime?
+  validityDate          DateTime?
+  submissionDate        DateTime?
+  status                EMDStatus @default(PENDING_PREPARATION)
+  responsibleUserId String?   @db.Uuid
+  documentId        String?   @db.Uuid
+  remarks           String?
+  createdById       String    @db.Uuid
+  updatedById       String?   @db.Uuid
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  tender          Tender     @relation(fields: [tenderId], references: [id], onDelete: Restrict)
+  responsibleUser User?      @relation("EMDResponsible", fields: [responsibleUserId], references: [id])
+  document        Document?  @relation(fields: [documentId], references: [id])
+  emdReleases     EMDRelease[]
+
+  @@index([tenderId])
+  @@index([status])
+  @@index([validityDate])
+  @@index([instrumentNumber])
+}
+
+model TenderResult {
+  id                  String            @id @default(uuid()) @db.Uuid
+  tenderId            String            @db.Uuid
+  ourQuotedAmount     Decimal?          @db.Decimal(15, 2)
+  ourRank             TenderRank
+  l1BidderName        String?
+  l1QuotedAmount      Decimal?          @db.Decimal(15, 2)
+  l2Agency            String?
+  l2Rate              Decimal?          @db.Decimal(15, 2)
+  l3Rate              Decimal?          @db.Decimal(15, 2)
+  quotedBy            String?
+  officerName         String?
+  officerNumber       String?
+  resultDate          DateTime
+  finalResult         FinalResultStatus
+  isCurrent           Boolean           @default(true)
+  requiresAdminReview Boolean           @default(false)
+  remarks             String?
+  recordedById        String            @db.Uuid
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+
+  tender     Tender @relation(fields: [tenderId], references: [id], onDelete: Restrict)
+  recordedBy User   @relation("ResultRecordedBy", fields: [recordedById], references: [id])
+
+  @@index([tenderId, isCurrent])
+  @@index([finalResult])
+  @@index([resultDate])
+}
+
+model EMDRelease {
+  id                 String           @id @default(uuid()) @db.Uuid
+  releaseCode        String           @unique
+  tenderId           String           @db.Uuid
+  emdRecordId        String?          @db.Uuid
+  emdAmount          Decimal          @db.Decimal(15, 2)
+  instrumentDetails  String?
+  releaseRequestDate DateTime?
+  followUpDetails    String?
+  receivedDate       DateTime?
+  receivedAmount     Decimal?         @db.Decimal(15, 2)
+  status             EMDReleaseStatus @default(NOT_REQUESTED)
+  responsibleUserId  String?          @db.Uuid
+  documentId         String?          @db.Uuid
+  remarks            String?
+  createdById        String           @db.Uuid
+  updatedById        String?          @db.Uuid
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  tender          Tender     @relation(fields: [tenderId], references: [id], onDelete: Restrict)
+  emdRecord       EMDRecord? @relation(fields: [emdRecordId], references: [id])
+  responsibleUser User?      @relation("EMDReleaseResponsible", fields: [responsibleUserId], references: [id])
+  document        Document?  @relation(fields: [documentId], references: [id])
+
+  @@index([tenderId])
+  @@index([status])
+  @@index([releaseRequestDate])
+}
+
+model SecurityDeposit {
+  id                  String    @id @default(uuid()) @db.Uuid
+  sdCode              String    @unique
+  tenderId            String    @db.Uuid
+  financialYear       String?
+  zone                String?
+  sdAmount            Decimal   @db.Decimal(15, 2)
+  sdType              SDType    @default(BG)
+  bankName            String?
+  instrumentNumber    String?
+  subContractorName   String?
+  subContractorAmount Decimal   @default(0) @db.Decimal(15, 2)
+  kdhInvestmentAmount Decimal   @default(0) @db.Decimal(15, 2)
+  stampRequired       Boolean   @default(false)
+  stampDetails        String?
+  submissionDate      DateTime?
+  validityDate        DateTime?
+  status              SDStatus  @default(PENDING)
+  responsibleUserId String?   @db.Uuid
+  documentId        String?   @db.Uuid
+  remarks           String?
+  createdById       String    @db.Uuid
+  updatedById       String?   @db.Uuid
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  tender          Tender    @relation(fields: [tenderId], references: [id], onDelete: Restrict)
+  responsibleUser User?     @relation("SDResponsible", fields: [responsibleUserId], references: [id])
+  document        Document? @relation(fields: [documentId], references: [id])
+
+  @@index([tenderId])
+  @@index([status])
+  @@index([validityDate])
+  @@index([instrumentNumber])
+}
+
+model WorkOrder {
+  id                    String          @id @default(uuid()) @db.Uuid
+  woCode                String          @unique
+  tenderId              String          @db.Uuid
+  l1ResultDate          DateTime?
+  sdSubmissionDate      DateTime?
+  expectedWorkOrderDate DateTime?
+  workOrderNumber       String?
+  workOrderReceivedDate DateTime?
+  workOrderAmount       Decimal?        @db.Decimal(15, 2)
+  originalStatus        DocCopyStatus   @default(PENDING)
+  photocopyStatus       DocCopyStatus   @default(PENDING)
+  agency                String?
+  transferredToAnnexure2 Boolean        @default(false)
+  transferredToSdSheet   Boolean        @default(false)
+  verifiedByAdmin       Boolean         @default(false)
+  status                WorkOrderStatus @default(AWAITED)
+  responsibleUserId     String?         @db.Uuid
+  documentId            String?         @db.Uuid
+  remarks               String?
+  createdById           String          @db.Uuid
+  updatedById           String?         @db.Uuid
+  createdAt             DateTime        @default(now())
+  updatedAt             DateTime        @updatedAt
+
+  tender          Tender             @relation(fields: [tenderId], references: [id], onDelete: Restrict)
+  responsibleUser User?              @relation("WOResponsible", fields: [responsibleUserId], references: [id])
+  document        Document?          @relation(fields: [documentId], references: [id])
+  executions      ProjectExecution[]
+
+  @@index([tenderId])
+  @@index([status])
+  @@index([workOrderNumber])
+  @@index([expectedWorkOrderDate])
+}
+
+model ThreeAActivity {
+  id                 String       @id @default(uuid()) @db.Uuid
+  activityCode       String       @unique
+  tenderId           String       @db.Uuid
+  requiredAction     String
+  threeAAmount       Decimal?     @db.Decimal(15, 2)
+  stage              String?
+  contactPersonName  String?
+  contactPersonPhone String?
+  dueDate            DateTime?
+  submissionDate    DateTime?
+  pendingWith       String?
+  status            ThreeAStatus @default(PENDING)
+  completionDate    DateTime?
+  responsibleUserId String?      @db.Uuid
+  documentId        String?      @db.Uuid
+  remarks           String?
+  createdById       String       @db.Uuid
+  updatedById       String?      @db.Uuid
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  tender          Tender    @relation(fields: [tenderId], references: [id], onDelete: Restrict)
+  responsibleUser User?     @relation("ThreeAResponsible", fields: [responsibleUserId], references: [id])
+  document        Document? @relation(fields: [documentId], references: [id])
+
+  @@index([tenderId])
+  @@index([status])
+  @@index([dueDate])
+}
+
+// ============================================================================
+// PROJECT LIFECYCLE
+// ============================================================================
+
+model ProjectExecution {
+  id                    String                 @id @default(uuid()) @db.Uuid
+  executionCode         String                 @unique
+  tenderId              String                 @db.Uuid
+  workOrderId           String                 @db.Uuid
+  workOrderNumber       String?
+  workOrderDate         DateTime?
+  workOrderAmount       Decimal                @default(0) @db.Decimal(15, 2)
+  zone                  String?
+  typeOfWork            String?
+  society               String?
+  placeAndState         String?
+  contractNumber        String?
+  stipulatedPeriod      String?
+  workCompletedAmount   Decimal                @default(0) @db.Decimal(15, 2)
+  completedYear3A       String?
+  multiplyingFactor     Decimal                @default(1) @db.Decimal(6, 3)
+  threeADocType         DocAttestationType?
+  woDocType             DocAttestationType?
+  workStartDate         DateTime?
+  targetCompletionDate DateTime?
+  actualCompletionDate DateTime?
+  status               ExecutionStatus        @default(NOT_STARTED)
+  progressPercentage   Int                    @default(0)
+  billStatus           ExecutionBillStatus    @default(NOT_BILLED)
+  paymentStatus        ExecutionPaymentStatus @default(UNPAID)
+  responsibleUserId    String?                @db.Uuid
+  completionConfirmed  Boolean                @default(false)
+  remarks              String?
+  createdById          String                 @db.Uuid
+  updatedById          String?                @db.Uuid
+  createdAt            DateTime               @default(now())
+  updatedAt            DateTime               @updatedAt
+
+  tender          Tender               @relation(fields: [tenderId], references: [id], onDelete: Restrict)
+  workOrder       WorkOrder            @relation(fields: [workOrderId], references: [id], onDelete: Restrict)
+  responsibleUser User?                @relation("ExecutionResponsible", fields: [responsibleUserId], references: [id])
+  milestones      ProjectMilestone[]
+  progressUpdates WorkProgressUpdate[]
+  bills           Bill[]
+  closures        FinalClosure[]
+
+  @@index([tenderId])
+  @@index([workOrderId])
+  @@index([status])
+  @@index([targetCompletionDate])
+}
+
+model ProjectMilestone {
+  id            String    @id @default(uuid()) @db.Uuid
+  executionId   String    @db.Uuid
+  title         String
+  targetDate    DateTime?
+  completedDate DateTime?
+  status        String    @default("PENDING")
+  remarks       String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  execution ProjectExecution @relation(fields: [executionId], references: [id], onDelete: Cascade)
+
+  @@index([executionId])
+}
+
+model WorkProgressUpdate {
+  id                 String   @id @default(uuid()) @db.Uuid
+  executionId        String   @db.Uuid
+  progressPercentage Int
+  notes              String?
+  updatedById        String   @db.Uuid
+  createdAt          DateTime @default(now())
+
+  execution ProjectExecution @relation(fields: [executionId], references: [id], onDelete: Cascade)
+  updatedBy User             @relation(fields: [updatedById], references: [id])
+
+  @@index([executionId])
+}
+
+model Bill {
+  id                String            @id @default(uuid()) @db.Uuid
+  billCode          String            @unique
+  tenderId          String            @db.Uuid
+  executionId       String            @db.Uuid
+  billNumber        String
+  billDate          DateTime
+  billType          BillType          @default(RUNNING_ACCOUNT)
+  billAmount        Decimal           @db.Decimal(15, 2)
+  submissionDate    DateTime?
+  dueDate           DateTime?
+  paymentStatus     BillPaymentStatus @default(UNPAID)
+  responsibleUserId String?           @db.Uuid
+  documentId        String?           @db.Uuid
+  remarks           String?
+  createdById       String            @db.Uuid
+  updatedById       String?           @db.Uuid
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  tender          Tender           @relation(fields: [tenderId], references: [id], onDelete: Restrict)
+  execution       ProjectExecution @relation(fields: [executionId], references: [id], onDelete: Restrict)
+  responsibleUser User?            @relation("BillResponsible", fields: [responsibleUserId], references: [id])
+  document        Document?        @relation(fields: [documentId], references: [id])
+  payments        Payment[]
+
+  @@index([tenderId])
+  @@index([executionId])
+  @@index([billNumber])
+  @@index([paymentStatus])
+  @@index([dueDate])
+}
+
+model Payment {
+  id               String      @id @default(uuid()) @db.Uuid
+  paymentCode      String      @unique
+  billId           String      @db.Uuid
+  tenderId         String      @db.Uuid
+  paymentDate      DateTime
+  amountReceived   Decimal     @db.Decimal(15, 2)
+  paymentReference String?
+  paymentMode      PaymentMode @default(NEFT)
+  bankReference    String?
+  isValid          Boolean     @default(true)
+  recordedById     String      @db.Uuid
+  remarks          String?
+  createdAt        DateTime    @default(now())
+
+  bill       Bill   @relation(fields: [billId], references: [id], onDelete: Restrict)
+  tender     Tender @relation(fields: [tenderId], references: [id], onDelete: Restrict)
+  recordedBy User   @relation("PaymentRecordedBy", fields: [recordedById], references: [id])
+
+  @@index([billId])
+  @@index([tenderId])
+  @@index([paymentDate])
+}
+
+model FinalClosure {
+  id                       String          @id @default(uuid()) @db.Uuid
+  closureCode              String          @unique
+  tenderId                 String          @db.Uuid
+  executionId              String          @db.Uuid
+  workCompletionDate       DateTime?
+  completionCertStatus     ChecklistStatus @default(PENDING)
+  finalBillStatus          ChecklistStatus @default(PENDING)
+  outstandingPayment       Decimal         @default(0) @db.Decimal(15, 2)
+  sdReleaseStatus          ChecklistStatus @default(PENDING)
+  documentCompletionStatus ChecklistStatus @default(PENDING)
+  status                   ClosureStatus   @default(PENDING)
+  closureDate              DateTime?
+  closedById               String?         @db.Uuid
+  remarks                  String?
+  createdAt                DateTime        @default(now())
+  updatedAt                DateTime        @updatedAt
+
+  tender    Tender           @relation(fields: [tenderId], references: [id], onDelete: Restrict)
+  execution ProjectExecution @relation(fields: [executionId], references: [id], onDelete: Restrict)
+  closedBy  User?            @relation("ClosureClosedBy", fields: [closedById], references: [id])
+
+  @@unique([executionId])
+  @@index([tenderId])
+  @@index([status])
+}
+
+// ============================================================================
+// SUPPORTING ENTITIES
+// ============================================================================
+
+model Document {
+  id             String             @id @default(uuid()) @db.Uuid
+  tenderId       String             @db.Uuid
+  entityType     DocumentEntityType @default(TENDER)
+  entityId       String?            @db.Uuid
+  category       DocumentCategory   @default(TENDER_DOCUMENT)
+  fileName       String
+  originalName   String
+  mimeType       String
+  fileSize       Int
+  objectKey      String             @unique
+  uploadedById   String             @db.Uuid
+  uploadedAt     DateTime           @default(now())
+  isConfidential Boolean            @default(false)
+  remarks        String?
+
+  tender     Tender @relation(fields: [tenderId], references: [id], onDelete: Restrict)
+  uploadedBy User   @relation("DocumentUploadedBy", fields: [uploadedById], references: [id])
+
+  emdRecords       EMDRecord[]
+  emdReleases      EMDRelease[]
+  securityDeposits SecurityDeposit[]
+  workOrders       WorkOrder[]
+  threeAActivities ThreeAActivity[]
+  bills            Bill[]
+
+  @@index([tenderId])
+  @@index([entityType, entityId])
+  @@index([category])
+}
+
+model Notification {
+  id        String                @id @default(uuid()) @db.Uuid
+  userId    String                @db.Uuid
+  tenderId  String?               @db.Uuid
+  eventType NotificationEventType
+  title     String
+  message   String
+  link      String?
+  isRead    Boolean               @default(false)
+  readAt    DateTime?
+  dedupeKey String?               @unique
+  createdAt DateTime              @default(now())
+
+  user       User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tender     Tender?                @relation(fields: [tenderId], references: [id], onDelete: SetNull)
+  deliveries NotificationDelivery[]
+
+  @@index([userId, isRead])
+  @@index([tenderId])
+  @@index([createdAt])
+}
+
+model NotificationDelivery {
+  id             String          @id @default(uuid()) @db.Uuid
+  notificationId String          @db.Uuid
+  channel        DeliveryChannel
+  status         DeliveryStatus  @default(PENDING)
+  recipient      String
+  errorMessage   String?
+  retryCount     Int             @default(0)
+  sentAt         DateTime?
+  createdAt      DateTime        @default(now())
+
+  notification Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+
+  @@index([notificationId])
+  @@index([status])
+}
+
+model AuditLog {
+  id             String   @id @default(uuid()) @db.Uuid
+  userId         String?  @db.Uuid
+  action         String
+  entityType     String
+  entityId       String
+  tenderId       String?  @db.Uuid
+  previousValues Json?
+  newValues      Json?
+  ipAddress      String?
+  createdAt      DateTime @default(now())
+
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  tender Tender? @relation(fields: [tenderId], references: [id], onDelete: SetNull)
+
+  @@index([tenderId])
+  @@index([entityType, entityId])
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model ImportJob {
+  id          String          @id @default(uuid()) @db.Uuid
+  fileName    String
+  sheetName   String?
+  importType  ImportType
+  status      ImportJobStatus @default(STAGED)
+  totalRows   Int             @default(0)
+  successRows Int             @default(0)
+  errorRows   Int             @default(0)
+  createdById String          @db.Uuid
+  createdAt   DateTime        @default(now())
+  completedAt DateTime?
+
+  createdBy User             @relation(fields: [createdById], references: [id])
+  errors    ImportRowError[]
+
+  @@index([createdById])
+  @@index([createdAt])
+}
+
+model ImportRowError {
+  id           String  @id @default(uuid()) @db.Uuid
+  importJobId  String  @db.Uuid
+  rowNumber    Int
+  tenderCode   String?
+  errorMessage String
+  rawData      Json?
+
+  importJob ImportJob @relation(fields: [importJobId], references: [id], onDelete: Cascade)
+
+  @@index([importJobId])
+}
+
+model ExportJob {
+  id          String   @id @default(uuid()) @db.Uuid
+  exportType  String
+  fileName    String
+  filters     Json?
+  createdById String   @db.Uuid
+  createdAt   DateTime @default(now())
+
+  createdBy User @relation(fields: [createdById], references: [id])
+
+  @@index([createdById])
+  @@index([createdAt])
+}

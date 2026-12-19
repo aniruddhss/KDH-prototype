@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# KDH PROJECT — Integrated Tender & Project Management System
 
-## Getting Started
+Centralized internal web application for managing the complete KDH tender and project lifecycle:
 
-First, run the development server:
+`Tender Entry → EMD → Tender Results → EMD Release / Security Deposit → Work Order → 3A Documentation → Work Execution → Bills → Payments → Final Closure`
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Quick Start (Local Development)
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. Copy `.env.example` to `.env` and configure `DATABASE_URL` and `AUTH_SECRET`.
+2. Install dependencies:
+   ```bash
+   pnpm install
+   ```
+3. Run Prisma migrations and seed roles, permissions, departments, and initial admin user:
+   ```bash
+   npx prisma migrate dev --name init
+   npx prisma db seed
+   ```
+4. Start the development server:
+   ```bash
+   pnpm dev
+   ```
+5. Default seeded Admin login: `admin@kdhproject.local` / `Admin@12345` (change immediately in production).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Production Deployment (Docker Compose + Caddy HTTPS)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Configure `.env` with production secrets (`DATABASE_URL`, `AUTH_SECRET`, `S3_*`, `SMTP_*`, `CRON_SECRET`, `DOMAIN_NAME`).
+2. Start all services:
+   ```bash
+   docker compose up -d --build
+   ```
+3. Run database migrations inside the app container:
+   ```bash
+   docker compose exec nextjs-app npx prisma migrate deploy
+   ```
+4. Schedule daily deadline monitoring via host cron:
+   ```cron
+   0 8 * * * curl -fsS -X POST https://your-domain/api/cron/deadline-monitor -H "Authorization: Bearer $CRON_SECRET"
+   ```
 
-## Learn More
+## Database Backups & Restore
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Automated daily compressed backups are written to `./backups/` by the `db-backup` container with 30-day retention.
+- Sync `./backups/` to encrypted offsite storage (e.g. R2/S3 via `rclone` or `restic`).
+- To test/restore a backup:
+  ```bash
+  ./docker/restore.sh ./backups/kdh_backup_YYYY-MM-DD_HH-MM-SS.sql.gz
+  ```
