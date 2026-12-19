@@ -51,6 +51,15 @@ body {
   }
 }
 
+@keyframes nav-progress {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(400%);
+  }
+}
+
 .bg-dot-grid {
   background-image: radial-gradient(rgba(24, 24, 27, 0.08) 1px, transparent 1px);
   background-size: 20px 20px;

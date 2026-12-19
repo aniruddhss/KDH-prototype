@@ -29,6 +29,7 @@ import {
   Building2,
 } from "lucide-react";
 import { cn, formatDateTime } from "@/lib/utils";
+import { NavigationProgress } from "@/components/layout/navigation-progress";
 import { PERMISSIONS, type PermissionCode } from "@/server/permissions/rbac";
 import { markNotificationReadAction } from "@/server/actions/admin.actions";
 
@@ -369,6 +370,7 @@ export function AppShell({ user, notifications, isPrototype, children }: AppShel
 
   return (
     <div className="flex min-h-screen bg-zinc-50 text-zinc-950">
+      <NavigationProgress />
       {/* Desktop Sidebar */}
       <aside className="hidden w-60 shrink-0 lg:block">
         <div className="sticky top-0 h-screen">
@@ -600,7 +602,12 @@ export function AppShell({ user, notifications, isPrototype, children }: AppShel
             </Link>
           </div>
         )}
-        <main className="flex-1 p-3 sm:p-4 lg:p-6">{children}</main>
+        <main
+          key={pathname}
+          className="flex-1 animate-[fade-in-up_180ms_ease-out] p-3 sm:p-4 lg:p-6"
+        >
+          {children}
+        </main>
       </div>
     </div>
   );
