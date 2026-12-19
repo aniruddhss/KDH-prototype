@@ -120,16 +120,16 @@ export default async function DashboardPage({
   return (
     <div className="space-y-6">
       {/* Filter & Refresh Bar */}
-      <div className="flex flex-wrap items-end justify-between gap-4 rounded-lg border border-slate-200 bg-white p-4">
+      <div className="flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-zinc-200/90 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
         <form className="flex flex-wrap items-end gap-3" method="GET">
           <div>
-            <label className="block text-[11px] font-semibold uppercase text-slate-500">
+            <label className="block text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
               Department
             </label>
             <select
               name="departmentId"
               defaultValue={sp.departmentId ?? ""}
-              className="mt-1 h-9 rounded-md border border-slate-300 bg-white px-3 text-xs"
+              className="mt-1 h-9 rounded-xl border border-zinc-200 bg-white px-3 text-xs text-zinc-900 transition-colors hover:border-zinc-300 focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/10"
             >
               <option value="">All Departments</option>
               {departments.map((d) => (
@@ -140,25 +140,25 @@ export default async function DashboardPage({
             </select>
           </div>
           <div>
-            <label className="block text-[11px] font-semibold uppercase text-slate-500">
+            <label className="block text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
               From Date
             </label>
             <input
               type="date"
               name="dateFrom"
               defaultValue={sp.dateFrom ?? ""}
-              className="mt-1 h-9 rounded-md border border-slate-300 bg-white px-3 text-xs"
+              className="mt-1 h-9 rounded-xl border border-zinc-200 bg-white px-3 text-xs text-zinc-900 transition-colors hover:border-zinc-300 focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/10"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold uppercase text-slate-500">
+            <label className="block text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
               To Date
             </label>
             <input
               type="date"
               name="dateTo"
               defaultValue={sp.dateTo ?? ""}
-              className="mt-1 h-9 rounded-md border border-slate-300 bg-white px-3 text-xs"
+              className="mt-1 h-9 rounded-xl border border-zinc-200 bg-white px-3 text-xs text-zinc-900 transition-colors hover:border-zinc-300 focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/10"
             />
           </div>
           <Button type="submit" size="sm">
@@ -173,7 +173,7 @@ export default async function DashboardPage({
           )}
         </form>
 
-        <div className="flex items-center gap-3 text-xs text-slate-500">
+        <div className="flex items-center gap-3 text-xs text-zinc-500">
           <span>Updated: {formatDateTime(data.generatedAt)}</span>
           <Link href="/dashboard">
             <Button type="button" variant="outline" size="sm">
@@ -266,15 +266,15 @@ export default async function DashboardPage({
           <Link
             key={card.label}
             href={card.href}
-            className="group rounded-lg border border-slate-200 bg-white p-4 shadow-xs transition-colors hover:border-[#0F2544]"
+            className="group rounded-2xl border border-zinc-200/90 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-all duration-150 ease-out hover:-translate-y-0.5 hover:border-zinc-900 hover:shadow-md active:translate-y-0"
           >
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 group-hover:text-[#0F2544]">
+            <div className="text-[11px] font-semibold uppercase tracking-wide text-zinc-500 transition-colors group-hover:text-zinc-950">
               {card.label}
             </div>
-            <div className="mt-1.5 text-lg font-bold text-slate-900">
+            <div className="mt-1.5 text-lg font-bold tracking-tight text-zinc-950">
               {card.value}
             </div>
-            <div className="mt-1 text-[11px] text-slate-500 truncate">
+            <div className="mt-1 truncate text-[11px] text-zinc-500">
               {card.sub}
             </div>
           </Link>
@@ -286,13 +286,13 @@ export default async function DashboardPage({
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle>Recent Tenders</CardTitle>
-            <Link href="/tenders" className="text-xs font-medium text-[#0F2544] hover:underline">
+            <Link href="/tenders" className="text-xs font-medium text-zinc-900 underline-offset-4 hover:underline">
               View All
             </Link>
           </CardHeader>
-          <CardContent className="divide-y divide-slate-100 p-0">
+          <CardContent className="divide-y divide-zinc-100 p-0">
             {data.recentTenders.length === 0 ? (
-              <div className="p-6 text-center text-xs text-slate-400">
+              <div className="p-6 text-center text-xs text-zinc-400">
                 No tenders recorded yet.
               </div>
             ) : (
@@ -300,16 +300,16 @@ export default async function DashboardPage({
                 <Link
                   key={t.id}
                   href={`/tenders/${t.id}`}
-                  className="flex items-center justify-between px-5 py-3 hover:bg-slate-50"
+                  className="flex items-center justify-between px-5 py-3 transition-colors duration-150 hover:bg-zinc-50"
                 >
                   <div className="min-w-0 pr-3">
-                    <div className="text-xs font-semibold text-[#0F2544]">
+                    <div className="text-xs font-semibold text-zinc-950">
                       {t.tenderCode}
                     </div>
-                    <div className="truncate text-xs text-slate-700">
+                    <div className="truncate text-xs text-zinc-700">
                       {t.workName}
                     </div>
-                    <div className="text-[11px] text-slate-400">
+                    <div className="text-[11px] text-zinc-400">
                       {t.department.name}
                     </div>
                   </div>
@@ -323,13 +323,13 @@ export default async function DashboardPage({
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle>Upcoming Submission Deadlines</CardTitle>
-            <Link href="/tenders?status=ACTIVE" className="text-xs font-medium text-[#0F2544] hover:underline">
+            <Link href="/tenders?status=ACTIVE" className="text-xs font-medium text-zinc-900 underline-offset-4 hover:underline">
               View Active
             </Link>
           </CardHeader>
-          <CardContent className="divide-y divide-slate-100 p-0">
+          <CardContent className="divide-y divide-zinc-100 p-0">
             {data.upcomingDeadlinesList.length === 0 ? (
-              <div className="p-6 text-center text-xs text-slate-400">
+              <div className="p-6 text-center text-xs text-zinc-400">
                 No upcoming deadlines.
               </div>
             ) : (
@@ -337,21 +337,21 @@ export default async function DashboardPage({
                 <Link
                   key={t.id}
                   href={`/tenders/${t.id}`}
-                  className="flex items-center justify-between px-5 py-3 hover:bg-slate-50"
+                  className="flex items-center justify-between px-5 py-3 transition-colors duration-150 hover:bg-zinc-50"
                 >
                   <div className="min-w-0 pr-3">
-                    <div className="text-xs font-semibold text-[#0F2544]">
+                    <div className="text-xs font-semibold text-zinc-950">
                       {t.tenderCode}
                     </div>
-                    <div className="truncate text-xs text-slate-700">
+                    <div className="truncate text-xs text-zinc-700">
                       {t.workName}
                     </div>
                   </div>
                   <div className="shrink-0 text-right">
-                    <div className="text-xs font-semibold text-slate-800">
+                    <div className="text-xs font-semibold text-zinc-900">
                       {formatDate(t.submissionLastDate)}
                     </div>
-                    <div className="text-[11px] text-slate-400">
+                    <div className="text-[11px] text-zinc-400">
                       {t.submissionLastTime ?? "—"}
                     </div>
                   </div>

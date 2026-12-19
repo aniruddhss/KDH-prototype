@@ -199,16 +199,16 @@ function SidebarPanel({
   onNavigate?: () => void;
 }) {
   return (
-    <div className="flex h-full flex-col bg-[#0F2544] text-slate-100">
+    <div className="flex h-full flex-col bg-zinc-950 text-zinc-100">
       <div className="flex h-14 items-center gap-2.5 border-b border-white/10 px-4">
-        <div className="flex h-8 w-8 items-center justify-center rounded-md bg-white/10">
-          <Building2 className="h-4 w-4 text-white" />
+        <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-white text-zinc-950 shadow-xs">
+          <Building2 className="h-4 w-4" />
         </div>
         <div className="leading-tight">
-          <div className="text-sm font-bold tracking-wide text-white">
+          <div className="text-sm font-bold tracking-tight text-white">
             KDH PROJECT
           </div>
-          <div className="text-[10px] uppercase tracking-wider text-slate-300">
+          <div className="text-[10px] uppercase tracking-wider text-zinc-400">
             Tender & Project Ops
           </div>
         </div>
@@ -216,7 +216,7 @@ function SidebarPanel({
 
       <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
         <div>
-          <div className="mb-1.5 px-2.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+          <div className="mb-1.5 px-2.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
             Operations
           </div>
           <ul className="space-y-0.5">
@@ -230,13 +230,18 @@ function SidebarPanel({
                     href={item.href}
                     onClick={onNavigate}
                     className={cn(
-                      "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-xs font-medium transition-colors",
+                      "group flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-medium transition-all duration-150",
                       isActive
-                        ? "bg-white/15 text-white"
-                        : "text-slate-300 hover:bg-white/10 hover:text-white"
+                        ? "bg-white text-zinc-950 shadow-sm"
+                        : "text-zinc-400 hover:translate-x-0.5 hover:bg-white/10 hover:text-white"
                     )}
                   >
-                    <Icon className="h-4 w-4 shrink-0" />
+                    <Icon
+                      className={cn(
+                        "h-4 w-4 shrink-0 transition-transform duration-150",
+                        !isActive && "group-hover:scale-105"
+                      )}
+                    />
                     <span>{item.label}</span>
                   </Link>
                 </li>
@@ -247,7 +252,7 @@ function SidebarPanel({
 
         {visibleAdmin.length > 0 && (
           <div>
-            <div className="mb-1.5 px-2.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+            <div className="mb-1.5 px-2.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
               Administration
             </div>
             <ul className="space-y-0.5">
@@ -261,13 +266,18 @@ function SidebarPanel({
                       href={item.href}
                       onClick={onNavigate}
                       className={cn(
-                        "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-xs font-medium transition-colors",
+                        "group flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-medium transition-all duration-150",
                         isActive
-                          ? "bg-white/15 text-white"
-                          : "text-slate-300 hover:bg-white/10 hover:text-white"
+                          ? "bg-white text-zinc-950 shadow-sm"
+                          : "text-zinc-400 hover:translate-x-0.5 hover:bg-white/10 hover:text-white"
                       )}
                     >
-                      <Icon className="h-4 w-4 shrink-0" />
+                      <Icon
+                        className={cn(
+                          "h-4 w-4 shrink-0 transition-transform duration-150",
+                          !isActive && "group-hover:scale-105"
+                        )}
+                      />
                       <span>{item.label}</span>
                     </Link>
                   </li>
@@ -279,18 +289,18 @@ function SidebarPanel({
       </nav>
 
       <div className="border-t border-white/10 p-3">
-        <div className="mb-2 rounded-md bg-white/5 px-3 py-2">
+        <div className="mb-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2">
           <div className="truncate text-xs font-semibold text-white">
             {user.name}
           </div>
-          <div className="truncate text-[11px] text-slate-300">
+          <div className="truncate text-[11px] text-zinc-400">
             {user.roles.join(", ").replace(/_/g, " ")}
           </div>
         </div>
         <button
           type="button"
           onClick={() => signOut({ callbackUrl: "/login" })}
-          className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:bg-white/10 hover:text-white"
+          className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs font-medium text-zinc-400 transition-all duration-150 hover:bg-white/10 hover:text-white active:scale-[0.98]"
         >
           <LogOut className="h-3.5 w-3.5" />
           <span>Sign Out</span>
@@ -357,7 +367,7 @@ export function AppShell({ user, notifications, isPrototype, children }: AppShel
   }, []);
 
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-900">
+    <div className="flex min-h-screen bg-zinc-50 text-zinc-950">
       {/* Desktop Sidebar */}
       <aside className="hidden w-60 shrink-0 lg:block">
         <div className="sticky top-0 h-screen">
@@ -383,7 +393,7 @@ export function AppShell({ user, notifications, isPrototype, children }: AppShel
             />
           </div>
           <div
-            className="flex-1 bg-slate-900/50"
+            className="flex-1 bg-zinc-950/50 backdrop-blur-[2px]"
             onClick={() => setMobileMenuOpen(false)}
           />
         </div>
@@ -391,12 +401,12 @@ export function AppShell({ user, notifications, isPrototype, children }: AppShel
 
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b border-slate-200 bg-white px-4 lg:px-6">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b border-zinc-200/80 bg-white/90 px-4 backdrop-blur-sm lg:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="rounded-md p-1.5 text-slate-600 hover:bg-slate-100 lg:hidden"
+              className="rounded-xl p-1.5 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-950 lg:hidden"
               aria-label="Toggle navigation"
             >
               {mobileMenuOpen ? (
@@ -405,9 +415,9 @@ export function AppShell({ user, notifications, isPrototype, children }: AppShel
                 <Menu className="h-5 w-5" />
               )}
             </button>
-            <div className="text-xs font-medium text-slate-500">
-              KDH PROJECT <span className="text-slate-300">/</span>{" "}
-              <span className="font-semibold text-slate-900">
+            <div className="text-xs font-medium text-zinc-500">
+              KDH PROJECT <span className="text-zinc-300">/</span>{" "}
+              <span className="font-semibold text-zinc-950">
                 {activeNav?.label ?? "Operations"}
               </span>
             </div>
@@ -416,7 +426,7 @@ export function AppShell({ user, notifications, isPrototype, children }: AppShel
           <div className="flex items-center gap-3">
             {/* Global Search */}
             <div ref={searchRef} className="relative hidden sm:block w-72 lg:w-80">
-              <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
+              <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-zinc-400" />
               <input
                 type="text"
                 value={searchQuery}
@@ -425,10 +435,10 @@ export function AppShell({ user, notifications, isPrototype, children }: AppShel
                   if (searchResults.length > 0) setSearchOpen(true);
                 }}
                 placeholder="Search Tender ID, Work, WO, Bill..."
-                className="h-9 w-full rounded-md border border-slate-300 bg-slate-50 pl-8 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#0F2544] focus:bg-white focus:outline-none"
+                className="h-9 w-full rounded-xl border border-zinc-200 bg-zinc-50 pl-9 pr-3 text-xs text-zinc-950 placeholder:text-zinc-400 transition-all duration-150 hover:border-zinc-300 focus:border-zinc-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-zinc-900/10"
               />
               {searchOpen && searchResults.length > 0 && (
-                <div className="absolute left-0 right-0 top-10 z-50 max-h-80 overflow-y-auto rounded-md border border-slate-200 bg-white shadow-lg">
+                <div className="absolute left-0 right-0 top-10 z-50 max-h-80 overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-1 shadow-xl animate-[fade-in-up_120ms_ease-out]">
                   {searchResults.map((hit) => (
                     <button
                       key={`${hit.type}-${hit.id}`}
@@ -438,12 +448,12 @@ export function AppShell({ user, notifications, isPrototype, children }: AppShel
                         setSearchQuery("");
                         router.push(hit.href);
                       }}
-                      className="flex w-full flex-col border-b border-slate-100 px-3 py-2 text-left hover:bg-slate-50 last:border-b-0"
+                      className="flex w-full cursor-pointer flex-col rounded-xl px-3 py-2 text-left transition-colors duration-150 hover:bg-zinc-100"
                     >
-                      <span className="text-xs font-semibold text-[#0F2544]">
+                      <span className="text-xs font-semibold text-zinc-950">
                         {hit.title}
                       </span>
-                      <span className="text-[11px] text-slate-500">
+                      <span className="text-[11px] text-zinc-500">
                         {hit.subtitle}
                       </span>
                     </button>
@@ -457,30 +467,30 @@ export function AppShell({ user, notifications, isPrototype, children }: AppShel
               <button
                 type="button"
                 onClick={() => setNotifOpen(!notifOpen)}
-                className="relative rounded-md border border-slate-200 p-2 text-slate-600 hover:bg-slate-50"
+                className="relative cursor-pointer rounded-xl border border-zinc-200 p-2 text-zinc-700 transition-all duration-150 hover:border-zinc-400 hover:bg-zinc-50 active:scale-95"
                 aria-label="Notifications"
               >
                 <Bell className="h-4 w-4" />
                 {unreadCount > 0 && (
-                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-zinc-950 px-1 text-[10px] font-bold text-white ring-2 ring-white">
                     {unreadCount}
                   </span>
                 )}
               </button>
 
               {notifOpen && (
-                <div className="absolute right-0 top-11 z-50 w-80 rounded-md border border-slate-200 bg-white shadow-lg">
-                  <div className="flex items-center justify-between border-b border-slate-100 px-3 py-2">
-                    <span className="text-xs font-semibold text-slate-800">
+                <div className="absolute right-0 top-11 z-50 w-80 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-xl animate-[fade-in-up_120ms_ease-out]">
+                  <div className="flex items-center justify-between border-b border-zinc-100 px-3.5 py-2.5">
+                    <span className="text-xs font-semibold text-zinc-950">
                       Notifications
                     </span>
-                    <span className="text-[11px] text-slate-500">
+                    <span className="text-[11px] text-zinc-500">
                       {unreadCount} unread
                     </span>
                   </div>
                   <div className="max-h-72 overflow-y-auto">
                     {notifications.length === 0 ? (
-                      <div className="px-3 py-6 text-center text-xs text-slate-400">
+                      <div className="px-3 py-6 text-center text-xs text-zinc-400">
                         No notifications yet.
                       </div>
                     ) : (
@@ -495,17 +505,17 @@ export function AppShell({ user, notifications, isPrototype, children }: AppShel
                             if (n.link) router.push(n.link);
                           }}
                           className={cn(
-                            "cursor-pointer border-b border-slate-100 px-3 py-2.5 hover:bg-slate-50 last:border-b-0",
-                            !n.isRead && "bg-blue-50/40"
+                            "cursor-pointer border-b border-zinc-100 px-3.5 py-2.5 transition-colors duration-150 hover:bg-zinc-50 last:border-b-0",
+                            !n.isRead && "bg-zinc-100/70"
                           )}
                         >
-                          <div className="text-xs font-semibold text-slate-800">
+                          <div className="text-xs font-semibold text-zinc-900">
                             {n.title}
                           </div>
-                          <div className="mt-0.5 text-[11px] text-slate-600">
+                          <div className="mt-0.5 text-[11px] text-zinc-600">
                             {n.message}
                           </div>
-                          <div className="mt-1 text-[10px] text-slate-400">
+                          <div className="mt-1 text-[10px] text-zinc-400">
                             {formatDateTime(n.createdAt)}
                           </div>
                         </div>
@@ -519,13 +529,13 @@ export function AppShell({ user, notifications, isPrototype, children }: AppShel
         </header>
 
         {isPrototype && (
-          <div className="flex flex-wrap items-center justify-center gap-2 border-b border-amber-200 bg-amber-50 px-4 py-1.5 text-xs font-medium text-amber-900">
+          <div className="flex flex-wrap items-center justify-center gap-2 border-b border-zinc-200 bg-zinc-100 px-4 py-1.5 text-xs font-medium text-zinc-800">
             <span>
               Prototype Mode ({user.roles.join(", ").replace(/_/g, " ")}) — Sample Data Active
             </span>
             <Link
               href="/login"
-              className="rounded border border-amber-300 bg-white px-2 py-0.5 text-[11px] font-semibold text-amber-900 hover:bg-amber-100"
+              className="rounded-full border border-zinc-300 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-zinc-900 transition-all duration-150 hover:border-zinc-900 hover:bg-zinc-950 hover:text-white active:scale-95"
             >
               Switch Employee View
             </Link>

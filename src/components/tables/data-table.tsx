@@ -65,19 +65,20 @@ export function DataTable<TData, TValue>({
             Columns
           </Button>
           {showColMenu && (
-            <div className="absolute right-0 top-9 z-30 w-48 rounded-md border border-slate-200 bg-white p-2 shadow-lg">
+            <div className="absolute right-0 top-10 z-30 w-48 rounded-xl border border-zinc-200 bg-white p-2 shadow-xl animate-[fade-in-up_120ms_ease-out]">
               {table
                 .getAllColumns()
                 .filter((col) => col.getCanHide())
                 .map((col) => (
                   <label
                     key={col.id}
-                    className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-xs text-slate-700 hover:bg-slate-50"
+                    className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-xs text-zinc-700 transition-colors duration-150 hover:bg-zinc-100 hover:text-zinc-950"
                   >
                     <input
                       type="checkbox"
                       checked={col.getIsVisible()}
                       onChange={col.getToggleVisibilityHandler()}
+                      className="accent-zinc-900"
                     />
                     <span className="truncate capitalize">
                       {col.id.replace(/([A-Z])/g, " $1")}
@@ -89,24 +90,24 @@ export function DataTable<TData, TValue>({
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+      <div className="overflow-x-auto rounded-2xl border border-zinc-200/90 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
         <table className="w-full border-collapse text-left text-xs">
-          <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-600">
+          <thead className="border-b border-zinc-200 bg-zinc-50/80 text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
             {table.getHeaderGroups().map((headerGroup) => (
               <tr key={headerGroup.id}>
                 {headerGroup.headers.map((header) => (
-                  <th key={header.id} className="px-3.5 py-2.5 whitespace-nowrap">
+                  <th key={header.id} className="px-4 py-3 whitespace-nowrap">
                     {header.isPlaceholder ? null : header.column.getCanSort() ? (
                       <button
                         type="button"
                         onClick={header.column.getToggleSortingHandler()}
-                        className="inline-flex items-center gap-1 hover:text-slate-900"
+                        className="group inline-flex items-center gap-1 transition-colors duration-150 hover:text-zinc-950 cursor-pointer"
                       >
                         {flexRender(
                           header.column.columnDef.header,
                           header.getContext()
                         )}
-                        <ArrowUpDown className="h-3 w-3 text-slate-400" />
+                        <ArrowUpDown className="h-3 w-3 text-zinc-400 transition-colors group-hover:text-zinc-800" />
                       </button>
                     ) : (
                       flexRender(
@@ -119,21 +120,24 @@ export function DataTable<TData, TValue>({
               </tr>
             ))}
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-zinc-100">
             {table.getRowModel().rows.length === 0 ? (
               <tr>
                 <td
                   colSpan={columns.length}
-                  className="px-4 py-10 text-center text-xs text-slate-400"
+                  className="px-4 py-10 text-center text-xs text-zinc-400"
                 >
                   {emptyMessage}
                 </td>
               </tr>
             ) : (
               table.getRowModel().rows.map((row) => (
-                <tr key={row.id} className="hover:bg-slate-50/70">
+                <tr
+                  key={row.id}
+                  className="transition-colors duration-150 hover:bg-zinc-50/90"
+                >
                   {row.getVisibleCells().map((cell) => (
-                    <td key={cell.id} className="px-3.5 py-2.5 text-slate-700">
+                    <td key={cell.id} className="px-4 py-3 text-zinc-700">
                       {flexRender(
                         cell.column.columnDef.cell,
                         cell.getContext()
